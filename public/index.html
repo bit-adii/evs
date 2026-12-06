@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Air, water and noise monitoring for Bengaluru neighbourhoods, with environmental benchmarks and traceable sources.">
+  <title>EnvMon · Environmental Monitor</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to dashboard</a>
+  <aside class="rail">
+    <a href="#overview" class="brand"><img src="/favicon.svg" alt=""><span>Env<span class="brand-accent">Mon</span><small>ENVIRONMENTAL MONITOR</small></span></a>
+    <nav class="nav" aria-label="Dashboard">
+      <a href="#overview" class="active"><span data-icon="grid"></span>Overview</a>
+      <a href="#stations"><span data-icon="map"></span>Station map</a>
+      <a href="#trends"><span data-icon="trend"></span>Trends</a>
+      <a href="#compliance"><span data-icon="file"></span>Compliance</a>
+      <a href="#quality"><span data-icon="shield"></span>Data quality</a>
+      <a href="#sources"><span data-icon="database"></span>Fetch log</a>
+    </nav>
+    <div class="rail-bottom">
+      <div class="rail-note"><span data-icon="layers"></span><div><strong>Transparent by design</strong><small>Every reading links to its source.</small></div></div>
+      <button class="link-button" id="method-open"><span data-icon="info"></span>About the methodology</button>
+    </div>
+  </aside>
+  <div class="page">
+    <header class="topbar">
+      <span class="topbar-title"><span data-icon="grid"></span>Monitoring dashboard</span>
+      <div class="top-actions">
+        <span id="status" class="status" role="status"><i></i><span>Connecting…</span></span>
+        <button class="button outline" id="download" disabled><span data-icon="download"></span><span>Export PDF</span></button>
+      </div>
+    </header>
+    <main id="main">
+      <section class="hero" id="overview" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <div class="hero-kicker"><span data-icon="pulse"></span> BENGALURU NEIGHBOURHOOD MONITORING</div>
+          <h1 id="hero-title">Environmental overview</h1>
+          <p>Air, water and noise quality around your selected area.</p>
+        </div>
+      </section>
+      <section class="location-bar" aria-label="Report location">
+        <div class="location-icon" data-icon="pin"></div>
+        <div class="location-name"><strong id="place-name">Loading Bengaluru areas…</strong><small id="place-coords"></small></div>
+        <div class="location-actions">
+          <button id="locate" class="button outline"><span data-icon="locator"></span><span>Use my location</span></button>
+          <button id="location-open" class="button primary"><span data-icon="search"></span><span>Change area</span></button>
+          <button id="refresh" class="icon-button" aria-label="Refresh live data" title="Refresh live data"><span data-icon="refresh"></span></button>
+        </div>
+      </section>
+      <p class="notice" id="notice" role="status" hidden></p>
+      <section class="coverage-section" aria-labelledby="coverage-title">
+        <div class="section-head"><h2 id="coverage-title">Pollution snapshot</h2><span class="quiet" id="updated">Checking live sources…</span></div>
+        <div class="coverage-grid" id="coverage"></div>
+      </section>
+      <div class="visual-grid">
+        <section id="stations" class="panel" aria-labelledby="stations-title">
+          <div class="panel-head"><div><h2 id="stations-title">Station map</h2><p>Select a marker to see station details.</p></div><button class="button outline" id="pick-point"><span data-icon="pin"></span><span>Pick a point</span></button></div>
+          <p class="map-pick-message" id="map-pick-message" role="status" hidden></p>
+          <div class="map" id="map" tabindex="0" aria-label="Station map. Use arrow keys to pan, plus and minus to zoom.">
+            <div class="map-tiles"></div><div class="map-markers"></div>
+            <div class="map-controls"><button data-action="in" aria-label="Zoom in">+</button><button data-action="out" aria-label="Zoom out">−</button><button data-action="reset" aria-label="Recenter map">⌖</button></div>
+            <p class="map-fallback" hidden>Basemap unavailable</p>
+            <a class="attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+          </div>
+          <div id="station-detail" class="station-detail" aria-live="polite"></div>
+          <div class="legend map-legend"><span class="legend-user">Location</span><span class="legend-air">Air</span><span class="legend-water">Water</span><span class="legend-noise">Noise</span><span class="legend-model">Model</span></div>
+        </section>
+        <section id="trends" class="panel" aria-labelledby="trends-title">
+          <div class="panel-head"><div><h2 id="trends-title">Reading trends</h2><p>Compare recent readings and model estimates.</p></div><span class="panel-icon" data-icon="trend"></span></div>
+          <div class="chart-controls">
+            <label><span class="sr-only">Trend domain</span><select id="trend-domain"><option value="air">Air</option><option value="water">Water</option><option value="noise">Noise</option></select></label>
+            <label><span class="sr-only">Trend parameter</span><select id="trend-parameter"></select></label>
+            <label><span class="sr-only">Time range</span><select id="trend-window"><option value="24">24 hours</option><option value="48">48 hours</option><option value="72">72 hours</option></select></label>
+          </div>
+          <div class="chart-box" id="chart-box">
+            <canvas id="chart" tabindex="0" aria-label="Reading trends. Use left and right arrows to inspect plotted points."></canvas>
+            <div class="chart-empty" id="chart-empty"><span data-icon="trend"></span><strong>Waiting for source data</strong></div>
+          </div>
+          <div class="legend chart-legend"><span class="legend-air">Ground reading</span><span class="legend-model">CAMS estimate</span></div>
+          <div id="chart-info" class="chart-info" aria-live="polite"></div>
+        </section>
+      </div>
+      <section id="compliance" class="panel full-panel" aria-labelledby="compliance-title">
+        <div class="panel-head"><div><h2 id="compliance-title">Compliance benchmarks</h2><p>See how each reading compares with the limit for its averaging period.</p></div><span class="panel-icon" data-icon="file"></span></div>
+        <div class="table-controls">
+          <div class="tabs" id="compliance-tabs" aria-label="Compliance domain">
+            <button type="button" data-domain="air" aria-pressed="true">Air</button><button type="button" data-domain="water" aria-pressed="false">Water</button><button type="button" data-domain="noise" aria-pressed="false">Noise</button>
+          </div>
+          <label id="water-profile-control" hidden>Water profile <select id="water-profile"></select></label>
+          <label id="zone-control" hidden>Noise zone <select id="zone"><option value="residential">Residential</option><option value="commercial">Commercial</option><option value="industrial">Industrial</option><option value="silence">Silence zone</option></select></label>
+        </div>
+        <div id="water-classes" hidden></div>
+        <p class="compliance-note" id="compliance-note"></p>
+        <div class="table-scroll"><table><thead><tr><th>Standard / parameter</th><th>Window</th><th>Value</th><th>Limit</th><th>Result and quality</th><th>Source</th></tr></thead><tbody id="compliance-body"></tbody></table></div>
+        <details id="reading-details" class="reading-details">
+          <summary>Latest readings and coverage</summary>
+          <div class="table-scroll"><table><thead><tr><th>Parameter</th><th>Latest value</th><th>Source and distance</th><th>Coverage and quality</th><th>Trace</th></tr></thead><tbody id="reading-body"></tbody></table></div>
+        </details>
+      </section>
+      <section id="quality" class="panel full-panel" aria-labelledby="quality-title">
+        <div class="panel-head"><div><h2 id="quality-title">Data quality</h2><p>Ground-to-model agreement and sensor anomalies.</p></div><span class="panel-icon" data-icon="shield"></span></div>
+        <div id="quality-content" class="quality-grid"></div>
+      </section>
+      <section id="sources" class="panel full-panel" aria-labelledby="sources-title">
+        <div class="panel-head"><div><h2 id="sources-title">Live fetch log</h2><p>Trace readings and calculations back to the upstream requests.</p></div><span class="panel-icon" data-icon="database"></span></div>
+        <div id="trace-controls" class="trace-controls" hidden><span id="trace-caption"></span><button id="clear-trace" class="button outline">Show all requests</button></div>
+        <div class="table-scroll"><table><thead><tr><th>Provider / request ID</th><th>Endpoint</th><th>Time</th><th>Result</th><th>Duration</th></tr></thead><tbody id="fetch-body"></tbody></table></div>
+      </section>
+      <footer class="footer"><span>EnvMon · BMSIT&amp;M CSE mini project</span><button class="link-button" id="references-open">Standards &amp; sources <span data-icon="external"></span></button></footer>
+    </main>
+  </div>
+  <dialog id="location-dialog" aria-labelledby="location-title">
+    <div class="dialog-head"><div><h2 id="location-title">Choose a Bengaluru area</h2><p>Search for a neighbourhood or ward.</p></div><button class="icon-button" data-close="location-dialog" aria-label="Close" data-icon="close"></button></div>
+    <form id="area-form" class="search-form"><label class="sr-only" for="area-search">Bengaluru area</label><input id="area-search" placeholder="e.g. Whitefield or Koramangala" minlength="2" maxlength="100" required><button class="button primary">Search</button></form>
+    <p id="search-feedback" class="quiet" role="status"></p><div id="search-results" class="search-results"></div>
+    <div class="dialog-section"><h3>Popular areas</h3><div id="presets" class="presets"></div></div>
+    <div class="dialog-section"><button class="button outline" id="pick-from-dialog"><span data-icon="pin"></span> Pick a point on the map</button></div>
+    <form id="coordinates-form" class="dialog-section"><h3>Enter coordinates</h3>
+      <div class="coordinate-inputs"><label>Latitude<input name="lat" type="number" step="any" min="-90" max="90" placeholder="12.9784" required></label><label>Longitude<input name="lon" type="number" step="any" min="-180" max="180" placeholder="77.6408" required></label></div>
+      <p class="quiet" id="coordinates-feedback" role="status" hidden></p><button class="button primary">Load point</button>
+    </form>
+  </dialog>
+  <dialog id="aqi-dialog" aria-labelledby="aqi-title">
+    <div class="dialog-head"><div><h2 id="aqi-title">India AQI calculation</h2><p id="aqi-source"></p></div><button class="icon-button" data-close="aqi-dialog" aria-label="Close" data-icon="close"></button></div>
+    <p id="aqi-explanation" class="compliance-note"></p>
+    <div class="table-scroll" id="aqi-subindex-table"><table><thead><tr><th>Pollutant</th><th>Concentration</th><th>Window</th><th>Sub-index</th><th>Source</th></tr></thead><tbody id="aqi-subindex-body"></tbody></table></div>
+  </dialog>
+  <dialog id="method-dialog" aria-labelledby="method-title">
+    <div class="dialog-head"><div><h2 id="method-title">Standards &amp; sources</h2><p>How EnvMon evaluates environmental readings.</p></div><button class="icon-button" data-close="method-dialog" aria-label="Close" data-icon="close"></button></div>
+    <div class="method-content">
+      <p><strong>Station coverage.</strong> Air uses a 25 km nearby range and 70 km search radius, with a six-hour freshness limit. Water uses 25/85 km and 24 hours. Noise uses 5/20 km and 24 hours.</p>
+      <p><strong>Ground and model.</strong> CAMS publishes the air estimates used when station data is missing and for model–station comparison. Water and noise require station observations. The AQI uses a single station or model grid point.</p>
+      <p><strong>Benchmark scope.</strong> Air compares short-term averages with Indian and WHO limits. Water classes use available measurements at one station. Noise compares complete day and night Leq periods against the selected zone.</p>
+      <p><strong>Area coordinates.</strong> An area name uses a representative point. A map pin or your GPS uses the exact coordinates selected. Nearby areas can share a station or a CAMS model grid cell.</p>
+      <div id="reference-links" class="reference-links"></div>
+    </div>
+  </dialog>
+</body>
+</html>
