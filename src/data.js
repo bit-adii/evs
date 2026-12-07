@@ -11,7 +11,7 @@ export const PARAMETERS = {
   bap: ['Benzo(a)pyrene', 'ng/m³'], arsenic: ['Arsenic', 'ng/m³'], nickel: ['Nickel', 'ng/m³'],
   ph: ['pH', 'pH'], oxygen: ['Dissolved oxygen', 'mg/L'], temperature: ['Water temperature', '°C'],
   conductivity: ['Specific conductance', 'µS/cm'], turbidity: ['Turbidity', 'NTU'],
-  turbidityFnu: ['Turbidity', 'FNU'], bod: ['Biochemical oxygen demand', 'mg/L'],
+  turbidityFnu: ['Turbidity', 'FNU'], bod: ['Biochemical oxygen demand', 'mg/L'], cod: ['Chemical oxygen demand', 'mg/L'],
   coliform: ['Total coliform', 'MPN/100 mL'], eColi: ['E. coli', 'MPN/100 mL'],
   ammoniaN: ['Ammoniacal nitrogen', 'mg/L as N'], sar: ['Sodium adsorption ratio', 'ratio'],
   boron: ['Boron', 'mg/L'], tds: ['Total dissolved solids', 'mg/L'], laeq: ['Ambient sound', 'dB(A)']

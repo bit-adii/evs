@@ -150,7 +150,7 @@ export async function monitor(location, zone, { now = Date.now(), fetcher = fetc
   const verification = chosenGround.map(item => ({
     key: item.key, station: item.station, ...validation(item, atStations.output.get(stationId(item.station))?.find(series => series.key === item.key), now)
   }));
-  const waterKeys = ['ph', 'oxygen', 'temperature', 'conductivity', 'turbidity', 'turbidityFnu', 'bod', 'coliform', 'eColi', 'ammoniaN', 'sar', 'boron', 'tds'];
+  const waterKeys = ['ph', 'oxygen', 'temperature', 'conductivity', 'turbidity', 'turbidityFnu', 'bod', 'cod', 'coliform', 'eColi', 'ammoniaN', 'sar', 'boron', 'tds'];
   const selected = [...Object.values(selectedAir), ...Object.values(selectedWater), ...Object.values(selectedNoise)];
   const trends = {
     air: AIR_KEYS.flatMap(key => {
@@ -192,6 +192,8 @@ export async function monitor(location, zone, { now = Date.now(), fetcher = fetc
     [...selected.map(item => item.series.station), aqi.station, waterStation]),
     compliance,
     waterClasses: waterChecks.classes, bisProfile: waterChecks.bisProfile, trends, quality: { validation: verification, anomalies: flags, checks },
+    spatialAir: [...airByStation.values()].flatMap(group => Object.values(group)),
+    locationModel,
     sources: REFERENCES, logs
   };
 }

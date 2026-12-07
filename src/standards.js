@@ -1,4 +1,5 @@
 import { HOUR, latest, PARAMETERS } from './data.js';
+import aqiRules from './india-aqi.json' with { type: 'json' };
 
 export const REFERENCES = [
   ['India NAAQS (2009)', 'https://www.pib.gov.in/newsite/erelcontent.aspx?lang=2&reg=48&relid=54189'],
@@ -17,18 +18,8 @@ const who = [
   ['pm25', 24, 15], ['pm10', 24, 45], ['no2', 24, 25], ['so2', 24, 40],
   ['o3', 8, 100, 'max'], ['co', 24, 4], ['co', 8, 10], ['co', 1, 35]
 ];
-const limits = {
-  pm25: [[0,30],[31,60],[61,90],[91,120],[121,250]],
-  pm10: [[0,50],[51,100],[101,250],[251,350],[351,430]],
-  no2: [[0,40],[41,80],[81,180],[181,280],[281,400]],
-  so2: [[0,40],[41,80],[81,380],[381,800],[801,1600]],
-  o3: [[0,50],[51,100],[101,168],[169,208],[209,748]],
-  co: [[0,1],[1.1,2],[2.1,10],[10,17],[17,34]],
-  nh3: [[0,200],[201,400],[401,800],[801,1200],[1201,1800]],
-  pb: [[0,.5],[.5,1],[1.1,2],[2.1,3],[3.1,3.5]]
-};
-const bands = [[0,50],[51,100],[101,200],[201,300],[301,400],[401,500]];
-export const categories = ['Good', 'Satisfactory', 'Moderately polluted', 'Poor', 'Very poor', 'Severe'];
+const { limits, bands } = aqiRules;
+export const { categories } = aqiRules;
 export const zones = { industrial: [75,70], commercial: [65,55], residential: [55,45], silence: [50,40] };
 const uniq = values => [...new Set(values)];
 

@@ -130,6 +130,8 @@ async function load(location = place, refresh = false) {
   const pageUrl = new URL(window.location.href);
   if (place.id) pageUrl.searchParams.set('area', place.id);
   else pageUrl.searchParams.delete('area');
+  const intelligence = $('#intel-link');
+  if (intelligence) intelligence.href = '/intelligence' + (place.id ? '?target=' + encodeURIComponent(place.id) : '');
   history.replaceState(null, '', pageUrl);
   try {
     const report = await fetchJson('/api/monitor?' + query, request.signal);

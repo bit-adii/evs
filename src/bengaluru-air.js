@@ -35,11 +35,12 @@ export async function bengaluruAir(get, origin, now) {
     const location = await metadata.get(station.id);
     const info = location.data;
     if (info?.dataSource !== PROVIDER || !Array.isArray(info.licenses) || !info.licenses.includes(LICENSE.name)) return null;
+    if (/\bindoors?\b/i.test([info.sensorType, info.locationName, info.ownerName, row.locationName].join(' '))) return null;
     station.name = String(info.locationName || station.name).slice(0, 180);
     station.metadataRef = location.ref;
     station.license = LICENSE;
     station.attribution = String(info.ownerName || PROVIDER).slice(0, 120);
-    const flags = info.sensorType === 'Reference' ? [] : ['Indicative outdoor sensor'];
+    const flags = info.sensorType === 'Reference' ? [] : ['Indicative particulate sensor'];
     const history = await get(PROVIDER, ROOT + '/locations/' + station.id + '/measures/history', {
       measure: key, start: new Date(now - 73 * HOUR).toISOString(), end: new Date(now).toISOString(), bucketSize: '1h'
     });
@@ -56,7 +57,7 @@ export async function bengaluruAir(get, origin, now) {
   return {
     series, stations: [...new Map(series.map(item => [item.station.id, item.station])).values()],
     reason: series.length ? 'AirGradient supplied public particulate measurements where available.'
-      : checked ? 'AirGradient supplied no nearby fresh particulate station with a verified reuse licence.'
+      : checked ? 'AirGradient supplied no eligible nearby fresh ambient particulate station with a verified reuse licence.'
         : 'AirGradient ground discovery was unavailable.'
   };
 }

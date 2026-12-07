@@ -147,11 +147,12 @@ test('uses licensed Bengaluru particulate observations and labels a separate CAM
     const measure = url.searchParams.get('measure');
     if (url.hostname === 'map-data.airgradient.com') {
       if (url.pathname.endsWith('/measurements/current/area')) {
-        return Response.json({ data: [7, 8].map((id, n) => ({ locationId: id, locationName: 'Sensor ' + id,
+        return Response.json({ data: [7, 9, 8].map((id, n) => ({ locationId: id, locationName: 'Sensor ' + id,
           latitude: 12.93 + n * .01, longitude: 77.62, dataSource: 'AirGradient',
           measuredAt: iso(now - 15 * 60_000), [measure]: 49 })) });
       }
       if (url.pathname.endsWith('/locations/7')) return Response.json({ dataSource: 'AirGradient', licenses: [] });
+      if (url.pathname.endsWith('/locations/9')) return Response.json({ dataSource: 'AirGradient', licenses: ['CC BY-SA 4.0'], sensorType: 'Small Sensor', ownerName: 'Koramangala Indoor' });
       if (url.pathname.endsWith('/locations/8')) return Response.json({ dataSource: 'AirGradient', licenses: ['CC BY-SA 4.0'], ownerName: 'Verified source' });
       assert.ok(url.pathname.endsWith('/locations/8/measures/history'));
       return Response.json({ data: history });
@@ -179,6 +180,7 @@ test('uses licensed Bengaluru particulate observations and labels a separate CAM
   assert.equal(ground.station.id, '8');
   assert.equal(ground.station.license.name, 'CC BY-SA 4.0');
   assert.ok(!report.stations.some(station => station.id === '7'));
+  assert.ok(!report.stations.some(station => station.id === '9'));
   assert.ok(ground.refs.every(ref => report.logs.some(log => log.id === ref)));
 });
 

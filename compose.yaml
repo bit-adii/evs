@@ -1,0 +1,18 @@
+services:
+  spatial:
+    image: postgis/postgis:16-3.5
+    environment:
+      POSTGRES_USER: envmon
+      POSTGRES_DB: envmon
+      POSTGRES_PASSWORD: ${ENVMON_DB_PASSWORD:-envmon-dev-local}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - envmon-spatial:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U envmon -d envmon"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  envmon-spatial:

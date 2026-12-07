@@ -16,6 +16,8 @@ To enable OpenAQ ground measurements, create a key through [OpenAQ](https://expl
 
 ## Monitor an area
 
+Use [Locality intelligence](http://127.0.0.1:3000/intelligence) for weather, spatial estimates, maps and forecasts. The Python service starts alongside the dashboard with `npm.cmd run full` after setup. See the [intelligence setup and methodology](docs/intelligence.md).
+
 The dashboard opens in **Indiranagar**. Choose **Change area** to search Bengaluru neighbourhoods and wards, or select a popular area such as [Whitefield](http://127.0.0.1:3000/?area=whitefield), [Koramangala](http://127.0.0.1:3000/?area=koramangala) or [Jayanagar](http://127.0.0.1:3000/?area=jayanagar). A named area uses its representative coordinates. To monitor a specific point, use **Pick a point** on the station map, enter coordinates, or choose **Use my location** to use GPS. The picker covers the mapped Bengaluru boundary and the area around the Electronic City reference point.
 
 Area selection changes the coordinates used for station discovery and CAMS lookup. Nearby neighbourhoods may share a station or a CAMS grid cell, so readings can match. Bengaluru water and noise readings require regional station feeds where available.

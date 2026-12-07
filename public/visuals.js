@@ -9,6 +9,7 @@ const wrap = (value, world) => ((value % world) + world) % world;
 
 export function stationMap(root, onSelection) {
   const tiles = root.querySelector('.map-tiles');
+  const overlay = root.querySelector('.map-overlays');
   const markers = root.querySelector('.map-markers');
   const fallback = root.querySelector('.map-fallback');
   const cache = new Map();
@@ -20,6 +21,7 @@ export function stationMap(root, onSelection) {
   let drag;
   let frame = 0;
   let onPick;
+  let shapes = [];
 
   function choose(point) {
     selected = point;
@@ -64,6 +66,29 @@ export function stationMap(root, onSelection) {
     for (const [key, image] of cache) if (!visible.has(key)) image.remove();
     while (cache.size > 110) cache.delete(cache.keys().next().value);
     updateFallback();
+    if (overlay) {
+      const ratio = window.devicePixelRatio || 1;
+      overlay.width = width * ratio;
+      overlay.height = height * ratio;
+      const pen = overlay.getContext('2d');
+      pen.scale(ratio, ratio);
+      const colors = { park: '#3e791c', rail: '#6f49a0', road: '#a77821', industrial: '#9a582a', water: '#2a86aa' };
+      for (const shape of shapes) {
+        pen.beginPath();
+        shape.points.forEach(([lat, lon], n) => {
+          const xy = coords(lat, lon, zoom);
+          pen[n ? 'lineTo' : 'moveTo'](xy.x - left, xy.y - top);
+        });
+        if (shape.polygon) {
+          pen.closePath();
+          pen.fillStyle = (colors[shape.kind] || '#185641') + '45';
+          pen.fill();
+        }
+        pen.strokeStyle = colors[shape.kind] || '#185641';
+        pen.lineWidth = 1.8;
+        pen.stroke();
+      }
+    }
 
     const focus = document.activeElement?.dataset.mapMarker;
     const visibleMarkers = points.flatMap((point, index) => {
@@ -151,6 +176,7 @@ export function stationMap(root, onSelection) {
     const transform = 'translate(' + drag.dx + 'px, ' + drag.dy + 'px)';
     tiles.style.transform = transform;
     markers.style.transform = transform;
+    if (overlay) overlay.style.transform = transform;
   });
   function stopDrag(event) {
     if (!drag) return;
@@ -165,6 +191,7 @@ export function stationMap(root, onSelection) {
     root.classList.remove('dragging');
     tiles.style.transform = '';
     markers.style.transform = '';
+    if (overlay) overlay.style.transform = '';
     schedule();
     if (pick) pickAt(event.clientX - bounds.left - bounds.width / 2, event.clientY - bounds.top - bounds.height / 2);
   }
@@ -172,6 +199,10 @@ export function stationMap(root, onSelection) {
   root.addEventListener('lostpointercapture', stopDrag);
   new ResizeObserver(schedule).observe(root);
   return {
+    setOverlays(features) {
+      shapes = features;
+      schedule();
+    },
     setPicker(callback) {
       onPick = callback;
       root.classList.toggle('picking', Boolean(callback));

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare published CPCB station AQI and government-data estimates for Bengaluru localities.">
+  <title>EnvMon · Bengaluru environmental conditions</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/intelligence.css">
+  <script type="module" src="/intelligence.js"></script>
+</head>
+<body class="intel-page">
+  <a class="skip-link" href="#intel-main">Skip to dashboard</a>
+  <header class="intel-header">
+    <a class="intel-brand" href="#overview"><img src="/favicon.svg" alt="">EnvMon</a>
+    <nav aria-label="Top navigation"><a href="#overview">Overview</a><a href="#forecast">Forecast</a><a href="#map">Map</a></nav>
+    <button type="button" id="menu-toggle" aria-expanded="false" aria-controls="section-nav">☰ Menu</button>
+  </header>
+  <div class="intel-layout">
+  <nav id="section-nav" aria-label="Dashboard sections">
+    <strong>Environmental monitoring</strong>
+    <a href="#overview">Overview</a><a href="#air">Air quality</a><a href="#water">Water pollution</a>
+    <a href="#noise">Noise pollution</a><a href="#weather">Weather &amp; land cover</a>
+    <a href="#forecast">10-day forecast</a><a href="#map">Locality map</a>
+  </nav>
+  <main id="intel-main">
+    <section id="overview" class="hero" aria-labelledby="intel-title">
+      <div class="hero-copy">
+        <h1 id="intel-title">Bengaluru <em>environmental conditions</em></h1>
+        <p>Compare government AQI, local water and noise conditions, and ten-day pollution forecasts.</p>
+      </div>
+    </section>
+    <form id="compare-form" class="panel intel-form">
+      <label>Reference locality<input id="reference" list="locality-options" required value="Koramangala" autocomplete="off"></label>
+      <span class="form-vs" aria-hidden="true">vs</span>
+      <label>Target locality<input id="target" list="locality-options" required value="Yelahanka" autocomplete="off"></label>
+      <datalist id="locality-options"></datalist>
+      <button class="button primary" disabled>Compare localities</button>
+    </form>
+    <p id="intel-status" class="notice" role="status" hidden></p>
+    <section id="air" class="intel-section" aria-label="AQI comparison">
+      <h2>Current government AQI</h2>
+      <div id="compare-cards" class="intel-cols" aria-live="polite"></div>
+    </section>
+    <section id="water" class="intel-section">
+      <div class="section-head"><h2>Water pollution</h2><a class="layer-link" data-layer="water" href="#map">Map water bodies ↗</a></div>
+      <div id="water-cards" class="intel-cols" aria-live="polite"></div>
+    </section>
+    <section id="noise" class="intel-section">
+      <div class="section-head"><h2>Noise pollution</h2><a class="layer-link" data-layer="noise" href="#map">Map noise sources ↗</a></div>
+      <div id="noise-cards" class="intel-cols" aria-live="polite"></div>
+    </section>
+    <section id="weather" class="intel-section">
+      <div class="section-head"><h2>Weather and land cover</h2><a class="layer-link" data-layer="green" href="#map">Map green spaces ↗</a></div>
+      <div id="environment-cards" class="intel-cols" aria-live="polite"></div>
+    </section>
+    <section id="forecast" class="intel-section panel">
+      <div class="panel-head"><h2>10-day forecast</h2><label>Indicator <select id="forecast-key"></select></label></div>
+      <div id="forecast-results" aria-live="polite"></div>
+    </section>
+    <section id="map" class="intel-section panel">
+      <div class="panel-head"><h2>Locality map</h2><label>Layer <select id="map-layer"><option value="air">Stations</option><option value="water">Water bodies</option><option value="noise">Noise sources</option><option value="green">Green spaces</option></select></label></div>
+      <div class="map" id="local-map" tabindex="0" aria-label="Locality map">
+        <div class="map-tiles"></div><canvas class="map-overlays" aria-hidden="true"></canvas><div class="map-markers"></div>
+        <div class="map-controls"><button data-action="in" aria-label="Zoom in">+</button><button data-action="out" aria-label="Zoom out">−</button><button data-action="reset" aria-label="Recenter map">⌖</button></div>
+        <p class="map-fallback" hidden>Basemap unavailable</p>
+        <a class="attribution" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+      </div>
+      <p id="map-selection"></p>
+    </section>
+    <footer class="footer"><a href="https://airquality.cpcb.gov.in/AQI_India/">CPCB National Air Quality Index</a></footer>
+  </main>
+  </div>
+</body>
+</html>

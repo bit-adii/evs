@@ -9,10 +9,13 @@ import { reportPdf } from './pdf.js';
 import { zones } from './standards.js';
 
 const ASSETS = new Map([
-  ['/', ['index.html', 'text/html; charset=utf-8']],
+  ['/', ['intelligence.html', 'text/html; charset=utf-8']],
   ['/style.css', ['style.css', 'text/css; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
   ['/visuals.js', ['visuals.js', 'text/javascript; charset=utf-8']],
+  ['/intelligence', ['intelligence.html', 'text/html; charset=utf-8']],
+  ['/intelligence.js', ['intelligence.js', 'text/javascript; charset=utf-8']],
+  ['/intelligence.css', ['intelligence.css', 'text/css; charset=utf-8']],
   ['/data.js', ['../src/data.js', 'text/javascript; charset=utf-8']],
   ['/banner.webp', ['banner.webp', 'image/webp']],
   ['/favicon.svg', ['favicon.svg', 'image/svg+xml']]
@@ -21,6 +24,7 @@ const auditDir = new URL('../data/', import.meta.url);
 const auditFile = new URL('fetch-log.jsonl', auditDir);
 const cacheTime = 90_000;
 const snapshotTime = 3_600_000;
+const intelligenceRoute = /^\/api\/(?:intelligence\/health|localities(?:\/[a-z0-9-]+\/(?:environment|air-quality|cpcb-air-quality|weather|water-quality|noise|forecast|environmental-insights))?|compare|monitoring-stations|map\/pollution)$/;
 
 const send = (res, status, type, body, extra = {}) =>
   res.writeHead(status, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', ...extra }).end(body);
@@ -55,6 +59,19 @@ export function createApp({ fetcher = fetch, env = process.env, clock = Date.now
       if (req.method !== 'GET') return json(res, 405, { error: 'Use GET for this endpoint.' });
       const url = new URL(req.url, 'http://localhost');
       const query = url.searchParams;
+      if (intelligenceRoute.test(url.pathname)) {
+        try {
+          const backend = new URL(env.ENVMON_INTELLIGENCE_URL || 'http://127.0.0.1:8000');
+          const response = await fetcher(new URL(url.pathname + url.search, backend), { signal: AbortSignal.timeout(165_000) });
+          const headers = { 'Cache-Control': 'no-store' };
+          const mode = response.headers.get('X-EnvMon-Data-Mode');
+          if (mode) headers['X-EnvMon-Data-Mode'] = mode;
+          return send(res, response.status, 'application/json; charset=utf-8', Buffer.from(await response.arrayBuffer()),
+            headers);
+        } catch {
+          return json(res, 503, { error: 'The intelligence service is unavailable. Start it with npm run intelligence.' });
+        }
+      }
       if (url.pathname === '/api/health') return json(res, 200, { status: 'ok' });
       if (url.pathname === '/api/areas') {
         if (!query.has('lat') && !query.has('lon')) {

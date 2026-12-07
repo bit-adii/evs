@@ -7,6 +7,8 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env src/server.js",
     "dev": "node --watch --env-file-if-exists=.env src/server.js",
+    "intelligence": "node --env-file-if-exists=.env scripts/intelligence-start.js",
+    "full": "node --env-file-if-exists=.env scripts/intelligence-start.js --with-dashboard",
     "test": "node --test",
     "check:live": "node --env-file-if-exists=.env scripts/check-live.js"
   }

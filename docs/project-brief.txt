@@ -1,0 +1,680 @@
+PROJECT: HYPERLOCAL ENVIRONMENTAL INTELLIGENCE & PREDICTION PLATFORM
+
+1. Project Overview
+
+Build an intelligent, hyperlocal environmental monitoring and prediction platform that calculates, estimates and predicts environmental pollution levels for individual localities rather than providing one generalized pollution score for an entire city.
+
+The platform must collect environmental data from government APIs, weather APIs, geographical datasets and other reliable sources.
+
+It must analyze the relationship between different localities and monitoring stations, accounting for geographical distance and environmental characteristics.
+
+The system should calculate:
+
+1. Air Quality Index (AQI)
+2. Weather conditions
+3. Water pollution index
+4. Noise pollution index
+5. Vegetation and green cover information
+6. Other environmental factors affecting pollution
+
+It must also provide a machine-learning-based forecasting system capable of predicting environmental conditions for the upcoming 10 days.
+
+Core objective: Estimate the actual environmental conditions of a particular locality, even when the nearest available government monitoring station is located several kilometers away.
+
+Do not create a simple city-level dashboard. Every locality must have its own environmental profile and prediction.
+
+---
+
+2. Geographic Demonstration Scenario
+
+Use Bengaluru as the initial demonstration city.
+
+Implement the following example:
+
+Reference location: Koramangala
+
+- Look up the nearest CPCB monitoring station with recent pollutant records. Report its name, coordinates, distance and reading timestamps.
+- Display CPCB pollutant averages as station observations. Show a station AQI only when explicitly provided or when documented inputs support a valid calculation.
+- Provides historical weather and environmental observations where available.
+
+Target location: Yelahanka
+
+- Approximately 18.97 km from Koramangala, measured in a straight line between the two representative locality coordinates.
+- May not have an equivalent monitoring station nearby.
+- Must have its own estimated environmental profile.
+
+The system must NOT simply copy Koramangala's AQI and display it for Yelahanka.
+
+Instead, develop a mathematical estimation engine that calculates how environmental conditions could differ between these two locations.
+
+For example:
+
+Koramangala AQI = 120
+
+Yelahanka may have:
+
+- Different traffic density.
+- Different vegetation coverage.
+- Different road density.
+- Different industrial activity.
+- Different weather conditions.
+- Different wind direction.
+- Different geographical characteristics.
+- Different proximity to airports and other pollution sources.
+
+The system must use these variables to estimate Yelahanka's AQI.
+
+These values are illustrative only. Never assume that Yelahanka is necessarily more or less polluted than Koramangala without supporting data.
+
+---
+
+3. Government APIs and Data Collection Layer
+
+Develop a modular data collection system.
+
+Prioritize official government sources and documented APIs.
+
+Investigate the availability and access requirements of:
+
+Air pollution
+
+- CPCB (Central Pollution Control Board) via the official Data.gov.in air quality resource.
+  Method: GET
+  Endpoint: https://api.data.gov.in/resource/3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69
+  Query parameters: api-key, format=json, filters[state]=Karnataka, filters[city]=Bengaluru, limit=1000.
+  If Bengaluru returns an empty record set, also try Bangalore.
+  Read the key from DATA_GOV_IN_API_KEY in the server's local .env. Keep credentials out of URLs shown in the UI, client code and source control.
+  Match CPCB records to each locality by station coordinates and distance. Show station name, distance, update time, pollutant, reported average and unit where available. Mark readings older than six hours.
+  The current Data.gov.in resource reports pollutant averages in avg_value. Use the public CPCB National AQI station feed at https://airquality.cpcb.gov.in/caaqms/iit_rss_feed_with_coordinates for published station AQIs. Show the nearest reporting station for the reference locality. Estimate the target locality with inverse-square weighting of nearby, time-aligned published station AQIs. Use government inputs only on the AQI comparison page.
+- Karnataka State Pollution Control Board (KSPCB).
+- Government air quality monitoring datasets.
+- OpenAQ as an additional source where suitable.
+
+Collect:
+
+- PM2.5
+- PM10
+- NO2
+- SO2
+- CO
+- O3
+- NH3
+- Available AQI measurements.
+
+Weather
+
+- IMD (India Meteorological Department).
+- Open-Meteo as an additional weather data source.
+- Other reliable weather forecast APIs.
+
+Collect:
+
+- Temperature.
+- Humidity.
+- Wind speed.
+- Wind direction.
+- Rainfall.
+- Atmospheric pressure.
+- Cloud cover.
+- Visibility.
+
+Water pollution
+
+Investigate:
+
+- CPCB water quality monitoring datasets.
+- KSPCB water monitoring information.
+- Available government river and lake monitoring datasets.
+
+Collect wherever available:
+
+- pH.
+- Dissolved Oxygen (DO).
+- Biological Oxygen Demand (BOD).
+- Chemical Oxygen Demand (COD).
+- Turbidity.
+- Total Dissolved Solids (TDS).
+- Other available water quality parameters.
+
+Important: Water pollution must be associated with a specific water body, sampling location or water monitoring station. Do not assume that one water quality station represents an entire locality.
+
+Geographical and vegetation data
+
+Use suitable sources such as:
+
+- OpenStreetMap.
+- Overpass API.
+- Sentinel satellite datasets.
+- ESA land-cover datasets.
+- Other reliable geospatial sources.
+
+Collect or estimate:
+
+- Tree and vegetation coverage.
+- Green spaces.
+- Parks.
+- Forest coverage.
+- Road density.
+- Building density.
+- Industrial locations.
+- Water bodies.
+
+Do not claim to know the exact number of trees from satellite imagery. Distinguish between estimated tree coverage, individual tree counts and verified tree inventories.
+
+Noise pollution
+
+Investigate available noise-monitoring datasets and geographical sources.
+
+Consider:
+
+- Airport proximity.
+- Aircraft flight paths and flight activity, where reliable data is available.
+- Road traffic.
+- Railway activity.
+- Industrial activity.
+- Construction activity.
+- Commercial activity.
+
+For Bengaluru, investigate Kempegowda International Airport as an important potential noise source affecting Yelahanka.
+
+Airport distance alone must not determine noise levels. Consider flight paths, aircraft activity, operating hours and available acoustic measurements.
+
+If direct noise measurements are unavailable, provide a clearly labelled estimated noise exposure score instead of presenting it as an actual measured decibel value.
+
+---
+
+4. Hyperlocal Pollution Estimation Engine (MOST IMPORTANT MODULE)
+
+Develop a dedicated backend module called:
+
+Hyperlocal Environmental Estimation Engine.
+
+This is the most important differentiating feature of the project.
+
+Problem
+
+Government monitoring stations are not available in every locality.
+
+If Koramangala has a monitoring station but Yelahanka does not, using Koramangala's AQI directly for Yelahanka will produce potentially misleading results.
+
+Required solution
+
+Develop a spatial estimation model that uses:
+
+1. Distance from monitoring stations.
+2. Measurements from multiple nearby stations.
+3. Weather differences.
+4. Wind direction and speed.
+5. Temperature and humidity.
+6. Vegetation and green cover.
+7. Road and traffic density.
+8. Industrial activity.
+9. Population and building density.
+10. Local pollution sources.
+
+Mathematical approach
+
+Start with a spatial interpolation method such as Inverse Distance Weighting (IDW).
+
+For a target locality, estimate pollution using:
+
+AQI_estimated = Σ(wᵢ × AQIᵢ) / Σwᵢ
+
+Where:
+
+wᵢ = 1 / (dᵢᵖ)
+
+- dᵢ = Distance between the target locality and monitoring station.
+- p = Distance weighting parameter.
+- AQIᵢ = Observed station AQI.
+
+However, do not stop at basic IDW.
+
+Develop an additional locality-specific correction model:
+
+Locality AQI = Spatial Baseline + Environmental Correction
+
+The correction component should consider:
+
+- Vegetation and green cover.
+- Traffic intensity.
+- Industrial emission sources.
+- Wind conditions.
+- Weather conditions.
+- Local geographical characteristics.
+
+Use historical data to learn these correction relationships instead of assigning arbitrary weights.
+
+Where possible, use pollutant-level estimation first and calculate AQI using the appropriate CPCB methodology afterward.
+
+Do not directly average AQI values from different stations if pollutant-level data is available.
+
+Important requirements
+
+- Use multiple stations wherever possible.
+- Calculate actual geographical distance using coordinates.
+- Use wind direction to understand potential pollution transport.
+- Account for the possibility that a geographically distant station may be less representative than a closer station.
+- Consider station quality and measurement freshness.
+- Do not assume that distance alone determines pollution differences.
+- Include confidence scores and uncertainty ranges.
+- If there is insufficient supporting data, clearly label the result as a low-confidence estimate.
+
+Build this as a reusable system that works for any two localities, not just Koramangala and Yelahanka.
+
+---
+
+5. Locality-Specific Environmental Feature Engineering
+
+Develop a feature engineering module.
+
+For each locality, calculate or collect:
+
+Air pollution features
+
+- Distance-weighted station pollution measurements.
+- PM2.5 and PM10 levels.
+- Wind speed and direction.
+- Rainfall.
+- Temperature.
+- Humidity.
+- Traffic density.
+- Road density.
+- Industrial proximity.
+- Vegetation coverage.
+
+Vegetation features
+
+- Estimated green-cover percentage.
+- Number of mapped trees, if verified inventory data exists.
+- Distance to nearby parks.
+- Vegetation density.
+- Green space distribution.
+
+Noise features
+
+- Distance to airport.
+- Distance to major roads.
+- Flight activity and flight-path exposure, if available.
+- Railway proximity.
+- Construction and industrial activity, where available.
+
+Water features
+
+- Distance to the nearest monitored water body.
+- Latest water quality measurements.
+- Historical water quality trends.
+- Water body classification.
+
+All features should be stored with their source, timestamp, geographical coordinates and reliability information.
+
+---
+
+6. Machine Learning Prediction Model
+
+Develop a machine learning system to predict environmental conditions for the upcoming 10 days.
+
+Input data
+
+Use:
+
+- Historical pollution measurements.
+- Historical weather data.
+- Current weather conditions.
+- Weather forecasts.
+- Locality-specific geographical features.
+- Environmental correction features.
+- Previous pollution trends.
+
+Forecasting requirement
+
+The system should use historical observations and predict:
+
+Day 1 → AQI prediction
+Day 2 → AQI prediction
+Day 3 → AQI prediction
+...
+Day 10 → AQI prediction
+
+Repeat this for available pollutant measurements and other environmental indicators.
+
+Recommended models
+
+Start with:
+
+- Random Forest Regressor.
+- XGBoost Regressor.
+- LightGBM, if appropriate.
+
+Explore time-series approaches:
+
+- SARIMAX.
+- LSTM, only if sufficient sequential training data exists.
+
+Compare models and select the best-performing model based on time-based validation.
+
+Do not choose a model simply because it is more advanced.
+
+Historical data requirement
+
+The previous 10 days can be used as recent input features, but 10 days of training data alone are not sufficient for a reliable 10-day forecast.
+
+Collect as much historical data as possible, ideally several months to multiple years, depending on availability.
+
+Use the last 10 days as the recent observation window while training on a substantially longer historical dataset.
+
+Forecast validation
+
+Implement:
+
+- MAE.
+- RMSE.
+- R².
+- Time-series backtesting.
+- Prediction confidence intervals.
+
+Compare predictions against actual observations wherever monitoring data is available.
+
+Never present predictions as guaranteed accurate measurements.
+
+---
+
+7. Backend Architecture
+
+Build a modular backend with the following components:
+
+1. API Data Collector
+2. Data Cleaning and Validation Engine
+3. Geospatial Processing Engine
+4. Hyperlocal Estimation Engine
+5. Feature Engineering Engine
+6. Machine Learning Training Module
+7. 10-Day Forecasting Engine
+8. Environmental Risk Analysis Engine
+9. Database Management
+10. REST API Layer
+
+Recommended technology stack:
+
+- Python.
+- FastAPI.
+- Pandas.
+- NumPy.
+- Scikit-learn.
+- XGBoost.
+- GeoPandas.
+- PostgreSQL with PostGIS.
+- Redis or scheduled background jobs where useful.
+
+Use an appropriate database schema for:
+
+- Localities.
+- Monitoring stations.
+- Environmental observations.
+- Weather records.
+- Geographical features.
+- Water quality records.
+- Noise measurements.
+- Model predictions.
+- Data source metadata.
+
+Implement scheduled data collection and ensure historical observations are retained.
+
+Do not overwrite historical records with new API responses.
+
+---
+
+8. Frontend Requirements
+
+Create a modern environmental intelligence dashboard.
+
+Main dashboard
+
+Display:
+
+- Current AQI.
+- PM2.5.
+- PM10.
+- Weather conditions.
+- Water quality status, where available.
+- Noise exposure estimate.
+- Green-cover percentage.
+- Data freshness.
+- Prediction confidence.
+
+Interactive locality selection
+
+Allow users to search and select individual Bengaluru localities.
+
+Initially include:
+
+- Koramangala.
+- Yelahanka.
+- Indiranagar.
+- Whitefield.
+- Electronic City.
+- Hebbal.
+- Jayanagar.
+
+These are initial demonstration localities, not hardcoded limitations.
+
+Interactive map
+
+Use a geographical map to display:
+
+- Monitoring stations.
+- Selected localities.
+- Estimated pollution distribution.
+- Nearby environmental sources.
+- Green spaces.
+- Airport and major roads.
+
+Use different map layers for air, water and noise pollution.
+
+Allow users to select a locality and view its individual environmental profile.
+
+Comparison dashboard
+
+Provide a comparison between two localities.
+
+Example:
+
+Koramangala vs Yelahanka
+
+Compare:
+
+- Current AQI.
+- PM2.5.
+- PM10.
+- Weather.
+- Green cover.
+- Noise exposure.
+- Water quality.
+- Upcoming 10-day predictions.
+
+Clearly differentiate measured values, estimated values and predicted values.
+
+Forecast dashboard
+
+Display an interactive 10-day forecast chart.
+
+Show:
+
+- Predicted AQI.
+- PM2.5.
+- PM10.
+- Weather trends.
+- Confidence intervals.
+- Historical vs predicted values.
+
+---
+
+9. Intelligent Environmental Insights
+
+Build an additional analysis module that explains why two localities have different pollution levels.
+
+Example:
+
+"Yelahanka's estimated noise exposure may be higher because of its proximity to airport-related activity. The actual impact depends on aircraft routes, flight activity and acoustic measurements."
+
+Another example:
+
+"Koramangala and Yelahanka have different vegetation coverage and traffic patterns. These differences may influence their local particulate pollution levels."
+
+Generate explanations using actual model features and data.
+
+Do not generate unsupported environmental claims.
+
+---
+
+10. API Design
+
+Create clean REST endpoints, including:
+
+GET /api/localities
+
+GET /api/localities/{id}/environment
+
+GET /api/localities/{id}/air-quality
+
+GET /api/localities/{id}/cpcb-air-quality
+
+GET /api/localities/{id}/weather
+
+GET /api/localities/{id}/water-quality
+
+GET /api/localities/{id}/noise
+
+GET /api/localities/{id}/forecast?days=10
+
+GET /api/localities/{id}/environmental-insights
+
+GET /api/compare?location1=koramangala&location2=yelahanka
+
+GET /api/monitoring-stations
+
+GET /api/map/pollution
+
+All endpoints should return structured JSON responses with:
+
+- Values.
+- Units.
+- Source.
+- Timestamp.
+- Measurement type (observed, estimated or predicted).
+- Confidence information, where applicable.
+
+---
+
+11. Reliability and Data Integrity
+
+This is a critical requirement.
+
+Never:
+
+- Fabricate government API responses.
+- Invent monitoring station readings.
+- Assume missing pollution values.
+- Present estimated data as actual measurements.
+- Present predicted data as observed data.
+- Assign arbitrary pollution correction factors without justification.
+
+If a government API is unavailable:
+
+- Search for its official documentation.
+- Identify whether authentication or registration is required.
+- Implement an alternative reliable data source.
+- Provide a mock-data mode strictly for development and demonstrations.
+- Clearly identify mock data in the interface.
+
+Implement data validation, missing-value handling, caching, API error handling and logging.
+
+---
+
+12. Development Strategy
+
+Develop the project in phases.
+
+Phase 1: Working MVP
+
+- Government and weather API integration.
+- Bengaluru locality database.
+- Monitoring station database.
+- Geographical distance calculations.
+- Basic IDW-based hyperlocal AQI estimation.
+- Weather integration.
+- Initial vegetation and geographical features.
+- Basic 10-day prediction pipeline.
+- FastAPI backend.
+- PostgreSQL database.
+- Functional dashboard.
+- Koramangala vs Yelahanka comparison.
+
+Phase 2: Intelligent Environmental Modeling
+
+- Multi-station spatial estimation.
+- Wind-aware pollution modeling.
+- Traffic and industrial activity features.
+- Better vegetation analysis.
+- Water pollution estimation.
+- Noise exposure modeling.
+- Advanced feature engineering.
+- Model comparison and validation.
+
+Phase 3: Advanced Prediction and Scalability
+
+- Improved forecasting models.
+- Automated model retraining.
+- More Bengaluru localities.
+- Additional Indian cities.
+- Environmental anomaly detection.
+- Locality-level environmental risk insights.
+- Improved confidence estimation.
+
+---
+
+13. Instructions to the AI Development Agent
+
+Before writing code:
+
+1. Inspect the existing repository.
+2. Understand its current architecture.
+3. Identify existing technologies and dependencies.
+4. Prepare a development plan.
+5. Create a complete folder structure.
+6. Identify all external APIs and their documentation.
+7. Identify which APIs require keys or registration.
+8. Explain how each environmental parameter will be calculated.
+
+Then implement the project.
+
+Important development instructions:
+
+- Write production-structured, modular code.
+- Avoid putting all functionality in one Python file.
+- Use environment variables for API keys.
+- Create a .env.example file.
+- Provide requirements.txt.
+- Create database models and migrations.
+- Add proper exception handling.
+- Write clear documentation.
+- Include setup instructions.
+- Include sample data only for development.
+- Make sure the backend and frontend actually communicate.
+- Test every API endpoint.
+- Do not leave nonfunctional buttons or placeholder dashboards.
+- Do not claim an API is integrated until it actually works.
+
+The final product must be runnable locally and demonstrate the complete workflow.
+
+FINAL PRODUCT VISION
+
+Build a hyperlocal environmental intelligence system that answers:
+
+"What is the actual environmental condition of this particular locality, why is it different from nearby localities, and what will its pollution level look like over the next 10 days?"
+
+The platform must be locality-aware, geographically intelligent, data-driven and prediction-oriented.
+
+The primary differentiator is the Hyperlocal Environmental Estimation Engine, which estimates pollution conditions in locations without monitoring stations by intelligently combining nearby observations, geographical information, weather and environmental factors.
+
+Prioritize scientific correctness, reliable data, explainable mathematical calculations and a working end-to-end implementation over unnecessary UI complexity.
